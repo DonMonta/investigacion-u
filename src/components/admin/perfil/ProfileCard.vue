@@ -269,7 +269,6 @@ export default {
       try {
         const res = await API.get(`${this.baseUrl}/bitacora-investigacion/${identificador}`);
         this.bitacora = res.data.bitacora || [];
-        
         // Asignamos la información del departamento y el equipo solo la primera vez 
         if (identificador === this.PersonalInfo.ciinfper) {
            this.infoDepartamento = res.data.departamento_investigacion || null;

@@ -216,7 +216,8 @@ const menuData = [
         icon: UserCircleIcon,
         name: "Departamento de Investigación",
         subItems: [
-          {name: "Detalle de Departamentos", path: "/site-admin/det_departamento", pro: false,new: true},
+          { name: "Normativas", path: "/site-admin/normativas", pro: false, new: true},
+          { name: "Detalle de Departamentos", path: "/site-admin/det_departamento", pro: false,new: true},
           { name: "Roles del equipo de Investigación", path: "/site-admin/roles_equipo", pro: false,new: true },
           { name: "Equipo de Trabajo", path: "/site-admin/equipo", pro: false,new: true },
           { name: "Responsables de Investigación de Facultades", path: "/site-admin/responsables_inv", pro: false,new: true },

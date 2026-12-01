@@ -77,8 +77,13 @@
             </td>
             <td class="py-5 px-4">
               <div class="flex flex-col gap-1">
-                <span class="text-xs font-medium text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full w-fit">
+                <span v-if="post.facultades_count > 0"
+                  class="text-xs font-medium text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full w-fit">
                   {{ post.facultades_count }} Facultades
+                </span>
+                <span v-else
+                  class="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full w-fit dark:bg-gray-800 dark:text-gray-400">
+                  Sin facultad (General)
                 </span>
                 <span class="text-xs font-medium text-cyan-600 bg-cyan-50 px-2 py-0.5 rounded-full w-fit">
                   {{ post.sub_linea_investigacion_count }} Sub-lineas
@@ -111,7 +116,7 @@
                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                   </svg>
                 </button>
-                <button v-if="post.estado_lin_investiga === 1 && post.facultades_count > 0"
+                <button v-if="post.estado_lin_investiga === 1"
                   @click="abrirModalsublineas(post)" :disabled="botonCargando === 'sublineas_' + post.id_lin_investiga"
                   class="p-2 text-cyan-600 hover:bg-cyan-50 rounded-lg transition-colors" title="Gestionar Sub-lineas">
                   <svg v-if="botonCargando === 'sublineas_' + post.id_lin_investiga" class="animate-spin h-5 w-5 text-cyan-600"
@@ -183,8 +188,13 @@
               </p>
               <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
                 <strong>Facultad:</strong>
-                {{ getFacultadInfo(lineaSeleccionada?.idfacultad).siglas }} - {{
-                  getFacultadInfo(lineaSeleccionada?.idfacultad).facultad }}
+                <span v-if="lineaSeleccionada?.idfacultad">
+                  {{ getFacultadInfo(lineaSeleccionada?.idfacultad).siglas }} - {{
+                    getFacultadInfo(lineaSeleccionada?.idfacultad).facultad }}
+                </span>
+                <span v-else class="italic text-gray-500 dark:text-gray-400">
+                  Sin facultad asignada (General)
+                </span>
               </p>
             </div>
           </div>
@@ -294,7 +304,7 @@
                   <tr>
                     <th class="py-3 px-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400">Sub-línea /
                       Objeto</th>
-                    <th class="py-3 px-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400">Carrera</th>
+                    <th class="py-3 px-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400" v-if="lineaSeleccionada?.idfacultad">Carrera</th>
                     <th class="py-3 px-4 text-right text-xs font-semibold text-gray-500 dark:text-gray-400">Acciones
                     </th>
                   </tr>
@@ -312,7 +322,7 @@
                     </td>
                     <td class="py-3 px-4">
                       <span
-                        class="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded-md dark:bg-blue-500/10 dark:text-blue-400">
+                        class="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded-md dark:bg-blue-500/10 dark:text-blue-400" v-if="lineaSeleccionada?.idfacultad">
                         {{ sub.carreras?.NombCarr || 'Carrera no encontrada' }}
                       </span>
                     </td>
@@ -690,7 +700,6 @@ export default {
     },
     formSublineaValido() {
       return (
-        this.objetoSublinea.idCarr !== "" &&
         this.objetoSublinea.nombre_sublin.trim() !== '' &&
         this.objetoSublinea.objeto_estudio_sublin.trim() !== ''
       );

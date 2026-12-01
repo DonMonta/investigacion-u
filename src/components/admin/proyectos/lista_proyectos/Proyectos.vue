@@ -137,6 +137,7 @@
                     </button>
                 </div>
                 
+                
             </div>
         </div>
 
@@ -305,6 +306,29 @@
                                         <path d="M12 18v-6"></path>
                                         <path d="M9 15l3 3 3-3"></path>
                                     </svg>
+                                </button>
+                               <button @click="descargarTodosLosAnexosZIP(post.proyect_id, post.proyect_cod)"
+                                    :disabled="botonCargando === 'descarga_zip' + post.proyect_id"
+                                    class="flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg transition-all disabled:opacity-50">
+                                    <svg v-if="botonCargando === 'descarga_zip'" class="animate-spin w-5 h-5"
+                                        fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                            stroke-width="4" />
+                                        <path class="opacity-75" fill="currentColor"
+                                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12z" />
+                                    </svg>
+
+                                    <svg v-else width="20" height="20" fill="none" stroke="currentColor"
+                                        stroke-width="2" viewBox="0 0 24 24">
+                                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                                        <path d="M7 10l5 5 5-5M12 15V3" />
+                                    </svg>
+
+                                    {{
+                                        botonCargando === 'descarga_zip'
+                                            ? 'Generando ZIP...'
+                                    : 'Descargar todos los anexos (ZIP)'
+                                    }}
                                 </button>
                                 
                             </div>
@@ -624,11 +648,17 @@
                     </div>
                     <div>
                         <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-4">
-                            <h3 class="font-bold text-gray-800 dark:text-white flex items-center gap-2">
-                                Integrantes Activos
-                                <span class="bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full text-xs">{{
-                                    integrantesFiltrados.length }}</span>
-                            </h3>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3 class="font-bold text-gray-800 dark:text-white">
+                                    Integrantes
+                                </h3>
+                                <span class="bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-2.5 py-0.5 rounded-full text-xs font-semibold">
+                                    Total: {{ totalIntegrantes }}
+                                </span>
+                                <span class="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 px-2.5 py-0.5 rounded-full text-xs font-semibold">
+                                    Activos: {{ totalIntegrantesActivos }}
+                                </span>
+                            </div>
                             <div class="flex gap-2 w-full sm:w-auto">
                                 <input type="text" v-model="filtroIntegrante" placeholder="Filtrar cédula..."
                                     class="text-xs border rounded-xl px-4 py-2 flex-1 outline-none focus:border-blue-400">
@@ -5542,7 +5572,7 @@
                                 <!-- Renderizamos por Grupo de Impacto (Ej: Social, Ambiental...) -->
                                 <div v-for="(listaDetalles, nombreImpacto) in impactosAgrupados" :key="nombreImpacto" class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden shadow-sm">
                                     <div class="bg-gray-100 dark:bg-gray-700 px-4 py-3 border-b border-gray-200 dark:border-gray-600">
-                                        <h4 class="text-lg font-bold text-gray-800 dark:text-white capitalize"><i class="fas fa-bullseye text-brand-600 mr-2"></i> Impacto {{ nombreImpacto }}</h4>
+                                        <h4 class="text-lg font-bold text-gray-800 dark:text-white capitalize"><i class="fas fa-bullseye text-brand-600 mr-2"></i> {{ nombreImpacto }}</h4>
                                     </div>
                                     <ul class="divide-y divide-gray-100 dark:divide-gray-700 p-4">
                                         <li v-for="(item, index) in listaDetalles" :key="index" class="py-3 flex justify-between items-start gap-4">
@@ -6193,231 +6223,310 @@
                     </button>
                 </div>
             </div>
-            <div v-if="showModalActividad" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
-                <div class="bg-white dark:bg-gray-850 rounded-xl shadow-xl max-w-3xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-                    <h3 class="text-lg font-bold text-gray-900 dark:text-white border-b pb-2">
-                        {{ indiceActividadEditando !== null ? 'Editar Actividad' : 'Registrar Actividad' }}
-                    </h3>
+            <div v-if="showModalActividad"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+                <div
+                    class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+                    
+                    <!-- Encabezado Fijo -->
+                    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-800/50">
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-900 dark:text-white">
+                                {{ indiceActividadEditando !== null ? 'Editar Actividad' : 'Registrar Actividad' }}
+                            </h3>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                                Completa la información general, cronograma y verificables de la actividad.
+                            </p>
+                        </div>
+                        <button type="button" @click="showModalActividad = false"
+                            class="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-200/70 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors"
+                            title="Cerrar">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                        <!-- Objetivo Especifico Relacionado -->
-                        <div class="md:col-span-2">
-                            <label class="block font-bold mb-2 dark:text-white">Objetivo Específico Relacionado</label>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
-                                <div 
-                                    v-for="obj in obtenerEspecificos()" 
-                                    :key="obj.id_obj_proy"
-                                    @click="modalActividad.id_obj_proy = obj.id_obj_proy"
-                                    :class="[
-                                            'p-3 rounded-lg border-2 cursor-pointer transition-all flex items-start gap-3',
-                                            modalActividad.id_obj_proy === obj.id_obj_proy 
-                                                ? 'bg-green-50 border-green-500 shadow-sm dark:bg-green-900/20' 
-                                                : 'bg-white border-gray-200 hover:border-green-300 dark:bg-gray-800 dark:border-gray-700'
-                                        ]"
-                                    >
-                                    <!-- Custom Radio Button -->
-                                    <div :class="['w-5 h-5 mt-0.5 rounded-full border-2 flex-shrink-0 flex items-center justify-center', 
-                                            modalActividad.id_obj_proy === obj.id_obj_proy ? 'border-green-500' : 'border-gray-300 dark:border-gray-500']">
-                                        <div v-if="modalActividad.id_obj_proy === obj.id_obj_proy" class="w-2.5 h-2.5 rounded-full bg-green-500"></div>
+                    <!-- Cuerpo con Scroll -->
+                    <div class="p-6 space-y-6 overflow-y-auto flex-1">
+                        
+                        <!-- SECCIÓN 1: DATOS GENERALES -->
+                        <div class="space-y-4">
+                            <!-- Objetivo Específico Relacionado -->
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wide text-gray-700 dark:text-gray-300 mb-2">
+                                    Objetivo Específico Relacionado
+                                </label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-44 overflow-y-auto pr-1">
+                                    <div v-for="obj in obtenerEspecificos()" :key="obj.id_obj_proy"
+                                        @click="modalActividad.id_obj_proy = obj.id_obj_proy"
+                                        :class="[
+                                            'p-3 rounded-xl border cursor-pointer transition-all flex items-start gap-3',
+                                            modalActividad.id_obj_proy === obj.id_obj_proy
+                                                ? 'bg-emerald-50/80 border-emerald-500 ring-1 ring-emerald-500/30 dark:bg-emerald-900/20 dark:border-emerald-500'
+                                                : 'bg-white border-gray-200 hover:border-emerald-300 hover:bg-gray-50/60 dark:bg-gray-800/60 dark:border-gray-700 dark:hover:border-emerald-600'
+                                        ]">
+                                        <!-- Radio personalizado -->
+                                        <div :class="[
+                                            'w-4 h-4 mt-0.5 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-colors',
+                                            modalActividad.id_obj_proy === obj.id_obj_proy
+                                                ? 'border-emerald-600 dark:border-emerald-400'
+                                                : 'border-gray-300 dark:border-gray-500'
+                                        ]">
+                                            <div v-if="modalActividad.id_obj_proy === obj.id_obj_proy"
+                                                class="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400"></div>
+                                        </div>
+                                        <span :class="[
+                                            'text-xs leading-relaxed font-medium',
+                                            modalActividad.id_obj_proy === obj.id_obj_proy
+                                                ? 'text-emerald-900 dark:text-emerald-300'
+                                                : 'text-gray-700 dark:text-gray-300'
+                                        ]">
+                                            {{ obj.detalle_obj_proy }}
+                                        </span>
                                     </div>
-                                    <span :class="['text-sm font-medium', modalActividad.id_obj_proy === obj.id_obj_proy ? 'text-green-800 dark:text-green-400' : 'text-gray-700 dark:text-gray-300']">
-                                        {{ obj.detalle_obj_proy }}
-                                    </span>
                                 </div>
                             </div>
-                        </div>
 
                             <!-- Nombre de Actividad -->
-                        <div class="md:col-span-2">
-                            <label class="block font-bold mb-1">Nombre de la Actividad</label>
-                            <textarea v-model="modalActividad.nom_actividad"
-                                rows="1" 
-                                @input="ajustarAlturaTextarea" 
-                                type="text" class="w-full p-2 text-xs border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none overflow-hidden" 
-                                placeholder="Ej: Talleres de Capacitación"></textarea>
-                        </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wide text-gray-700 dark:text-gray-300 mb-1.5">
+                                    Nombre de la Actividad
+                                </label>
+                                <textarea v-model="modalActividad.nom_actividad" rows="2" @input="ajustarAlturaTextarea"
+                                    class="w-full px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700 rounded-xl shadow-sm placeholder:text-gray-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all resize-none overflow-hidden"
+                                    placeholder="Ej: Talleres de Capacitación"></textarea>
+                            </div>
 
-                        <!-- Responsables -->
-                        <!-- NUEVO: Vincular a Grupos de Investigación -->
-                        <div class="md:col-span-2 bg-gray-50/50 dark:bg-gray-900/50 p-3 rounded-lg border border-gray-200 dark:border-gray-700">
-                            <label class="flex items-center gap-2 font-bold text-sm text-gray-900 dark:text-white cursor-pointer mb-1">
-                                <input 
-                                    type="checkbox" 
-                                    v-model="modalActividad.vincular_grupo" 
-                                    class="w-4 h-4 rounded border-gray-300 text-green-600 focus:ring-green-500 dark:bg-gray-800 dark:border-gray-600"
-                                />
-                                ¿Añadir esta actividad a un Grupo de Investigación?
-                            </label>
+                            <!-- Vincular a Grupos de Investigación -->
+                            <div class="bg-gray-50/80 dark:bg-gray-800/40 p-4 rounded-xl border border-gray-200 dark:border-gray-700/80">
+                                <label class="flex items-center gap-2.5 text-sm font-semibold text-gray-800 dark:text-gray-200 cursor-pointer select-none">
+                                    <input type="checkbox" v-model="modalActividad.vincular_grupo"
+                                        class="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 dark:bg-gray-800 dark:border-gray-600" />
+                                    ¿Añadir esta actividad a un Grupo de Investigación?
+                                </label>
 
-                            <!-- Selector de Grupos (Desplegado solo si el checkbox está activo) -->
-                            <div v-if="modalActividad.vincular_grupo" class="mt-3 animate-fade-in-up">
-                                <label class="block text-xs font-semibold mb-2 text-gray-600 dark:text-gray-400">Seleccione los grupos responsables:</label>
-                                
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-32 overflow-y-auto pr-1">
-                                    <!-- Iterar sobre los grupos de investigación cargados previamente del backend -->
-                                    <label 
-                                        v-for="grupo in grupos_investigacion" 
-                                        :key="grupo.id_grupo" 
-                                        class="flex items-start gap-2 p-2 bg-white dark:bg-gray-800 border rounded cursor-pointer hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"
-                                    >
-                                        <input 
-                                            type="checkbox" 
-                                            :value="grupo.id_grupo" 
-                                            v-model="modalActividad.grupos_responsables" 
-                                            class="mt-0.5 rounded border-gray-300 text-green-600 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600" 
-                                        />
-                                        <span class="text-xs text-gray-700 dark:text-gray-300 leading-tight">
-                                            {{ grupo.nombre_grupo }} <!-- Ajusta a la propiedad exacta de tu modelo de BD -->
-                                        </span>
+                                <!-- Selector de Grupos -->
+                                <div v-if="modalActividad.vincular_grupo" class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+                                    <label class="block text-xs font-medium mb-2 text-gray-600 dark:text-gray-400">
+                                        Seleccione los grupos responsables:
                                     </label>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-36 overflow-y-auto pr-1">
+                                        <label v-for="grupo in grupos_investigacion" :key="grupo.id_grupo"
+                                            class="flex items-start gap-2.5 p-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg cursor-pointer hover:border-emerald-400 hover:bg-emerald-50/40 dark:hover:bg-emerald-900/20 transition-colors">
+                                            <input type="checkbox" :value="grupo.id_grupo"
+                                                v-model="modalActividad.grupos_responsables"
+                                                class="mt-0.5 w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 dark:bg-gray-700 dark:border-gray-600" />
+                                            <span class="text-xs font-medium text-gray-700 dark:text-gray-300 leading-snug">
+                                                {{ grupo.nombre_grupo }}
+                                            </span>
+                                        </label>
+                                    </div>
+
+                                    <p v-if="!grupos_investigacion || grupos_investigacion.length === 0"
+                                        class="text-xs text-rose-500 mt-2 font-medium">
+                                        No hay grupos de investigación registrados o activos en este proyecto.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Cronograma: Año, Fecha Desde y Fecha Hasta en 3 columnas -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wide text-gray-700 dark:text-gray-300 mb-1.5">
+                                        Año asignado
+                                    </label>
+                                    <select v-model="modalActividad.detalle_anio" @change="alCambiarAnioModal"
+                                        class="w-full h-10 px-3 text-sm text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700 rounded-xl shadow-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all">
+                                        <option v-for="itemAnio in aniosProyecto" :key="itemAnio.id" :value="itemAnio.id">
+                                            {{ itemAnio.label }}
+                                        </option>
+                                    </select>
                                 </div>
 
-                                <p v-if="!grupos_investigacion || grupos_investigacion.length === 0" class="text-xs text-red-500 mt-2 font-semibold">
-                                    No hay grupos de investigación registrados o activos en este proyecto.
-                                </p>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wide text-gray-700 dark:text-gray-300 mb-1.5">
+                                        Fecha Desde
+                                    </label>
+                                    <input v-model="modalActividad.fecha_desde" type="date"
+                                        :min="`${obtenerAnioNumerico(modalActividad.detalle_anio)}-01-01`"
+                                        :max="`${obtenerAnioNumerico(modalActividad.detalle_anio)}-12-31`"
+                                        class="w-full h-10 px-3 text-sm text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700 rounded-xl shadow-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all" />
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wide text-gray-700 dark:text-gray-300 mb-1.5">
+                                        Fecha Hasta
+                                    </label>
+                                    <input v-model="modalActividad.fecha_hasta" type="date"
+                                        :min="`${obtenerAnioNumerico(modalActividad.detalle_anio)}-01-01`"
+                                        :max="`${obtenerAnioNumerico(modalActividad.detalle_anio)}-12-31`"
+                                        class="w-full h-10 px-3 text-sm text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700 rounded-xl shadow-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all" />
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Año del Cronograma -->
-                        <div>
-                            <label class="block font-bold mb-1">Año asignado</label>
-                            <select 
-                                v-model="modalActividad.detalle_anio" 
-                                @change="alCambiarAnioModal"
-                                class="w-full border rounded-lg p-2 dark:bg-gray-800 dark:text-white dark:border-gray-600">
-                                <option v-for="itemAnio in aniosProyecto" :key="itemAnio.id" :value="itemAnio.id">
-                                    {{ itemAnio.label }}
-                                </option>
-                            </select>
-                        </div>
-
-                        <!-- Fechas y Horas -->
-                        <div>
-                            <label class="block font-bold mb-1 dark:text-white">Fecha Desde</label>
-                            <input 
-                                v-model="modalActividad.fecha_desde" 
-                                type="date" 
-                                :min="`${obtenerAnioNumerico(modalActividad.detalle_anio)}-01-01`"
-                                :max="`${obtenerAnioNumerico(modalActividad.detalle_anio)}-12-31`"
-                                class="w-full border rounded-lg p-2 dark:bg-gray-800 dark:text-white dark:border-gray-600">
-                        </div>
-                        <div>
-                            <label class="block font-bold mb-1 dark:text-white">Fecha Hasta</label>
-                            <input 
-                                v-model="modalActividad.fecha_hasta" 
-                                type="date" 
-                                :min="`${obtenerAnioNumerico(modalActividad.detalle_anio)}-01-01`"
-                                :max="`${obtenerAnioNumerico(modalActividad.detalle_anio)}-12-31`"
-                                class="w-full border rounded-lg p-2 dark:bg-gray-800 dark:text-white dark:border-gray-600">
-                        </div>
-                        <!-- SECCIÓN DE SUBACTIVIDADES 
-                        <div>
-                            <label class="block font-bold mb-1">Total de Horas</label>
-                            <input v-model.number="modalActividad.horas" type="number" min="1" max="240" class="w-full border rounded-lg p-2 dark:bg-gray-800">
-                        </div>-->
-                    </div>
-
-                        <!-- SECCIÓN DE SUBACTIVIDADES -->
-                    <div class="border-t pt-4">
-                        <div class="flex justify-between items-center mb-2">
-                            <h4 class="font-bold text-sm">Subactividades</h4>
-                            <button @click="agregarItemActividad('invi_subactividad')" class="text-xs bg-blue-500 text-white px-2 py-1 rounded">+ Agregar Subactividad</button>
-                        </div>
-                        <div v-for="(sub, sIdx) in modalActividad.invi_subactividad" :key="sIdx" class="grid grid-cols-12 gap-2 mb-2 items-center">
-                            <textarea v-model="sub.nom_sub_actv"
-                                rows="1" 
-                                @input="ajustarAlturaTextarea"
-                                type="text" placeholder="Nombre" class="w-full p-2 text-xs border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none overflow-hidden"/>
-                                
-                            <input 
-                                v-model="sub.fecha_desde" 
-                                type="date" 
-                                :min="`${obtenerAnioNumerico(modalActividad.detalle_anio)}-01-01`"
-                                :max="`${obtenerAnioNumerico(modalActividad.detalle_anio)}-12-31`"
-                                class="col-span-2 border rounded p-1 text-xs dark:bg-gray-800 dark:text-white dark:border-gray-600">
-                            <input 
-                                v-model="sub.fecha_hasta" 
-                                type="date" 
-                                :min="`${obtenerAnioNumerico(modalActividad.detalle_anio)}-01-01`"
-                                :max="`${obtenerAnioNumerico(modalActividad.detalle_anio)}-12-31`"
-                                class="col-span-2 border rounded p-1 text-xs dark:bg-gray-800 dark:text-white dark:border-gray-600">
-                                
-                            <input v-model.number="sub.horas" type="number" placeholder="Hrs" class="col-span-2 border rounded p-1 text-xs dark:bg-gray-800 dark:text-white dark:border-gray-600">
-                            <button @click="eliminarItemActividad('invi_subactividad', sIdx)" class="col-span-1 text-red-500 hover:text-red-700 font-bold text-center transition">✕</button>
-                        </div>
-                    </div>
-
-                        <!-- COMPONENTES DINÁMICOS (Indicadores, Productos, Medios, Supuestos) -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-t pt-4 text-xs">
-                        <!-- Indicadores -->
-                        <div>
-                            <div class="flex justify-between mb-1">
-                                <span class="font-bold">Indicadores</span>
-                                <button @click="agregarItemActividad('invi_actindicadores')" class="text-blue-500">+ Agregar</button>
+                        <!-- SECCIÓN 2: SUBACTIVIDADES -->
+                        <div class="border-t border-gray-200 dark:border-gray-800 pt-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <div>
+                                    <h4 class="text-sm font-bold text-gray-900 dark:text-white">Subactividades</h4>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">Desglosa las tareas específicas con sus fechas y horas.</p>
+                                </div>
+                                <button type="button" @click="agregarItemActividad('invi_subactividad')"
+                                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20 dark:hover:bg-blue-500/20 px-3 py-1.5 rounded-lg transition-colors">
+                                    <span>+ Agregar Subactividad</span>
+                                </button>
                             </div>
-                            <div v-for="(item, k) in modalActividad.invi_actindicadores" :key="k" class="flex gap-1 mb-1">
-                                <textarea 
-                                    v-model="item.detalle_indicador" 
-                                    rows="1" 
-                                    @input="ajustarAlturaTextarea"
-                                    type="text" class="w-full p-2 text-xs border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none overflow-hidden" />
-                                <button @click="eliminarItemActividad('invi_actindicadores', k)" class="text-red-500">✕</button>
+
+                            <div v-if="modalActividad.invi_subactividad && modalActividad.invi_subactividad.length" class="space-y-3">
+                                <div v-for="(sub, sIdx) in modalActividad.invi_subactividad" :key="sIdx"
+                                    class="p-3.5 rounded-xl border border-gray-200 dark:border-gray-700/80 bg-gray-50/70 dark:bg-gray-800/40 space-y-2.5">
+                                    
+                                    <!-- Fila superior: Nombre y eliminar -->
+                                    <div class="flex items-start gap-2">
+                                        <span class="mt-2 text-xs font-bold text-gray-400 w-5 text-center flex-shrink-0">
+                                            {{ sIdx + 1 }}.
+                                        </span>
+                                        <textarea v-model="sub.nom_sub_actv" rows="1" @input="ajustarAlturaTextarea"
+                                            placeholder="Nombre de la subactividad..."
+                                            class="flex-1 px-3 py-2 text-xs text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 resize-none overflow-hidden transition-all"></textarea>
+                                        <button type="button" @click="eliminarItemActividad('invi_subactividad', sIdx)"
+                                            class="p-2 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg transition-colors flex-shrink-0"
+                                            title="Eliminar subactividad">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                            </svg>
+                                        </button>
+                                    </div>
+
+                                    <!-- Fila inferior: Fechas y horas bien proporcionadas -->
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pl-0 sm:pl-7">
+                                        <div>
+                                            <label class="block text-[11px] font-medium text-gray-500 dark:text-gray-400 mb-1">Desde</label>
+                                            <input v-model="sub.fecha_desde" type="date"
+                                                :min="`${obtenerAnioNumerico(modalActividad.detalle_anio)}-01-01`"
+                                                :max="`${obtenerAnioNumerico(modalActividad.detalle_anio)}-12-31`"
+                                                class="w-full h-9 px-2.5 text-xs text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-medium text-gray-500 dark:text-gray-400 mb-1">Hasta</label>
+                                            <input v-model="sub.fecha_hasta" type="date"
+                                                :min="`${obtenerAnioNumerico(modalActividad.detalle_anio)}-01-01`"
+                                                :max="`${obtenerAnioNumerico(modalActividad.detalle_anio)}-12-31`"
+                                                class="w-full h-9 px-2.5 text-xs text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
+                                        </div>
+                                        <!-- Fila inferior: Fechas y horas bien proporcionadas 
+                                        <div>
+                                            <label class="block text-[11px] font-medium text-gray-500 dark:text-gray-400 mb-1">Horas</label>
+                                            <input v-model.number="sub.horas" type="number" min="0" placeholder="Ej: 10"
+                                                class="w-full h-9 px-2.5 text-xs text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
+                                        </div>-->
+                                    </div>
+                                </div>
                             </div>
+                            <p v-else
+                                class="text-xs text-gray-400 italic text-center py-4 border border-dashed border-gray-200 dark:border-gray-700 rounded-xl">
+                                No se han agregado subactividades todavía.
+                            </p>
                         </div>
+
+                        <!-- SECCIÓN 3: COMPONENTES DINÁMICOS -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-gray-200 dark:border-gray-800 pt-5">
+                            
+                            <!-- Indicadores -->
+                            <div class="p-4 rounded-xl border border-gray-200 dark:border-gray-700/80 bg-gray-50/60 dark:bg-gray-800/30 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase tracking-wide text-gray-700 dark:text-gray-200">Indicadores</span>
+                                    <button type="button" @click="agregarItemActividad('invi_actindicadores')"
+                                        class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 px-2 py-1 rounded-md transition-colors">
+                                        + Agregar
+                                    </button>
+                                </div>
+                                <div v-for="(item, k) in modalActividad.invi_actindicadores" :key="k" class="flex items-start gap-1.5">
+                                    <textarea v-model="item.detalle_indicador" rows="1" @input="ajustarAlturaTextarea"
+                                        placeholder="Describa el indicador..."
+                                        class="flex-1 px-3 py-2 text-xs text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 resize-none overflow-hidden"></textarea>
+                                    <button type="button" @click="eliminarItemActividad('invi_actindicadores', k)"
+                                        class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg transition-colors"
+                                        title="Eliminar">✕</button>
+                                </div>
+                                <p v-if="!modalActividad.invi_actindicadores?.length" class="text-xs text-gray-400 italic">Sin indicadores.</p>
+                            </div>
 
                             <!-- Productos Verificables -->
-                        <div>
-                            <div class="flex justify-between mb-1">
-                                <span class="font-bold">Productos Verificables</span>
-                                <button @click="agregarItemActividad('invi_actprod_verificables')" class="text-blue-500">+ Agregar</button>
+                            <div class="p-4 rounded-xl border border-gray-200 dark:border-gray-700/80 bg-gray-50/60 dark:bg-gray-800/30 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase tracking-wide text-gray-700 dark:text-gray-200">Productos Verificables</span>
+                                    <button type="button" @click="agregarItemActividad('invi_actprod_verificables')"
+                                        class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 px-2 py-1 rounded-md transition-colors">
+                                        + Agregar
+                                    </button>
+                                </div>
+                                <div v-for="(item, k) in modalActividad.invi_actprod_verificables" :key="k" class="flex items-start gap-1.5">
+                                    <textarea v-model="item.detalle_prod_verif" rows="1" @input="ajustarAlturaTextarea"
+                                        placeholder="Describa el producto..."
+                                        class="flex-1 px-3 py-2 text-xs text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 resize-none overflow-hidden"></textarea>
+                                    <button type="button" @click="eliminarItemActividad('invi_actprod_verificables', k)"
+                                        class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg transition-colors"
+                                        title="Eliminar">✕</button>
+                                </div>
+                                <p v-if="!modalActividad.invi_actprod_verificables?.length" class="text-xs text-gray-400 italic">Sin productos verificables.</p>
                             </div>
-                            <div v-for="(item, k) in modalActividad.invi_actprod_verificables" :key="k" class="flex gap-1 mb-1">
-                                <textarea 
-                                    v-model="item.detalle_prod_verif" 
-                                    rows="1" 
-                                    @input="ajustarAlturaTextarea"
-                                    type="text" class="w-full p-2 text-xs border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none overflow-hidden" />
-                                <button @click="eliminarItemActividad('invi_actprod_verificables', k)" class="text-red-500">✕</button>
-                            </div>
-                        </div>
 
                             <!-- Medios de Verificación -->
-                        <div>
-                            <div class="flex justify-between mb-1">
-                                <span class="font-bold">Medios de Verificación</span>
-                                <button @click="agregarItemActividad('invi_actmedios_verificacion')" class="text-blue-500">+ Agregar</button>
+                            <div class="p-4 rounded-xl border border-gray-200 dark:border-gray-700/80 bg-gray-50/60 dark:bg-gray-800/30 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase tracking-wide text-gray-700 dark:text-gray-200">Medios de Verificación</span>
+                                    <button type="button" @click="agregarItemActividad('invi_actmedios_verificacion')"
+                                        class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 px-2 py-1 rounded-md transition-colors">
+                                        + Agregar
+                                    </button>
+                                </div>
+                                <div v-for="(item, k) in modalActividad.invi_actmedios_verificacion" :key="k" class="flex items-start gap-1.5">
+                                    <textarea v-model="item.detalle_medio_verifica" rows="1" @input="ajustarAlturaTextarea"
+                                        placeholder="Describa el medio de verificación..."
+                                        class="flex-1 px-3 py-2 text-xs text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 resize-none overflow-hidden"></textarea>
+                                    <button type="button" @click="eliminarItemActividad('invi_actmedios_verificacion', k)"
+                                        class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg transition-colors"
+                                        title="Eliminar">✕</button>
+                                </div>
+                                <p v-if="!modalActividad.invi_actmedios_verificacion?.length" class="text-xs text-gray-400 italic">Sin medios de verificación.</p>
                             </div>
-                            <div v-for="(item, k) in modalActividad.invi_actmedios_verificacion" :key="k" class="flex gap-1 mb-1">
-                                <textarea
-                                    v-model="item.detalle_medio_verifica"
-                                    rows="1" 
-                                    @input="ajustarAlturaTextarea" 
-                                    type="text" class="w-full p-2 text-xs border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none overflow-hidden" />
-                                <button @click="eliminarItemActividad('invi_actmedios_verificacion', k)" class="text-red-500">✕</button>
-                            </div>
-                        </div>
 
                             <!-- Supuestos -->
-                        <div>
-                            <div class="flex justify-between mb-1">
-                                <span class="font-bold">Supuestos</span>
-                                <button @click="agregarItemActividad('invi_actsupuestos')" class="text-blue-500">+ Agregar</button>
-                            </div>
-                            <div v-for="(item, k) in modalActividad.invi_actsupuestos" :key="k" class="flex gap-1 mb-1">
-                                <textarea 
-                                    v-model="item.detalle_supuestos" 
-                                    rows="1" 
-                                    @input="ajustarAlturaTextarea"
-                                    type="text" class="w-full p-2 text-xs border border-gray-300 dark:border-gray-700 rounded-lg dark:bg-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none overflow-hidden" />
-                                <button @click="eliminarItemActividad('invi_actsupuestos', k)" class="text-red-500">✕</button>
+                            <div class="p-4 rounded-xl border border-gray-200 dark:border-gray-700/80 bg-gray-50/60 dark:bg-gray-800/30 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase tracking-wide text-gray-700 dark:text-gray-200">Supuestos</span>
+                                    <button type="button" @click="agregarItemActividad('invi_actsupuestos')"
+                                        class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 px-2 py-1 rounded-md transition-colors">
+                                        + Agregar
+                                    </button>
+                                </div>
+                                <div v-for="(item, k) in modalActividad.invi_actsupuestos" :key="k" class="flex items-start gap-1.5">
+                                    <textarea v-model="item.detalle_supuestos" rows="1" @input="ajustarAlturaTextarea"
+                                        placeholder="Describa el supuesto..."
+                                        class="flex-1 px-3 py-2 text-xs text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 resize-none overflow-hidden"></textarea>
+                                    <button type="button" @click="eliminarItemActividad('invi_actsupuestos', k)"
+                                        class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg transition-colors"
+                                        title="Eliminar">✕</button>
+                                </div>
+                                <p v-if="!modalActividad.invi_actsupuestos?.length" class="text-xs text-gray-400 italic">Sin supuestos.</p>
                             </div>
                         </div>
                     </div>
 
-                        <!-- Botones de Acción del Modal -->
-                    <div class="flex justify-end gap-3 border-t pt-4">
-                        <button @click="showModalActividad = false" class="px-4 py-2 border rounded-lg text-gray-600">Cancelar</button>
-                        <button @click="guardarActividad" class="px-4 py-2 bg-green-600 text-white rounded-lg font-bold">Guardar Actividad</button>
+                    <!-- Pie Fijo con Acciones -->
+                    <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-800/50">
+                        <button type="button" @click="showModalActividad = false"
+                            class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="button" @click="guardarActividad"
+                            class="px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition-colors">
+                            Guardar Actividad
+                        </button>
                     </div>
                 </div>
             </div>
@@ -6480,6 +6589,7 @@ import Modal from '@/components/Modal/Modal.vue'
 import { mostraralertas2, enviarsolig } from '@/assets/js/function/funciones';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import JSZip from 'jszip';
 
 export default {
     data() {
@@ -6969,6 +7079,13 @@ export default {
                     barClass: 'bg-red-500'
                 };
             }
+        },
+        totalIntegrantes() {
+            return this.proyectoSeleccionado?.invi_detalle_integrante?.length || 0;
+        },
+        totalIntegrantesActivos() {
+            const lista = this.proyectoSeleccionado?.invi_detalle_integrante || [];
+            return lista.filter(i => i.estado == 1).length;
         },
         integrantesFiltrados() {
             if (!this.filtroIntegrante) return this.proyectoSeleccionado.invi_detalle_integrante;
@@ -10628,14 +10745,22 @@ export default {
                 this.botonCargando = null;
             }
         },
-        async descargarTodosCompromisos() {
+        async descargarTodosCompromisos(id, modoZip = false) {
             
             try {
-                this.botonCargando = 'descarga_masiva';
-                const idProyecto = this.proyectoSeleccionado?.proyect_id;
+                if (!modoZip) {
+                    this.botonCargando = 'descarga_masiva';
+                }
+                
+                let idProyecto = id || this.proyectoSeleccionado?.proyect_id ;
+                if(!this.proyectoSeleccionado?.proyect_id){
+                    const reps = await API.get(`${this.baseUrl}/invi_proyectos/${id}`)
+                    this.proyectoSeleccionado = reps.data;
+                }
                 if(!idProyecto) {
                     return mostraralertas2("Error: No se ha seleccionado un proyecto válido.", "warning");
                 }
+                
 
                 // 1. Filtrar únicamente a los integrantes válidos (que tengan cédula y cumplan los requisitos)
                 const integrantesValidos = this.proyectoSeleccionado.invi_detalle_integrante.filter(int => {
@@ -10648,12 +10773,12 @@ export default {
                 if (integrantesValidos.length === 0) {
                     return mostraralertas2("No hay integrantes válidos con anexos de compromiso en este proyecto.", "warning");
                 }
-
                 // 2. Llamada a la API UNA SOLA VEZ para todos
                 const [responseDatos, resDir] = await Promise.all([
                     API.get(`${this.baseUrl}/getEdicionDatos/${idProyecto}`),
                     this.ObteneVicerect(idProyecto).catch(() => ({ data: { data: [] } }))
                 ]);
+
                 
                 const data = responseDatos.data;
                 const proy = data.proyecto;
@@ -10889,13 +11014,25 @@ export default {
 
                 // 6. Descargar el documento compilado final
                 const nombreArchivo = `Anexos7y8_Masivos_Compromisos_.pdf`;
+                if (modoZip) {
+                    return {
+                        blob: doc.output('blob'),
+                        nombre: nombreArchivo
+                    };
+                }
+
                 doc.save(nombreArchivo);
 
             } catch (error) {
                 console.error(`Error al generar el PDF masivo:`, error);
+                if (modoZip) {
+                    throw error;
+                }
                 mostraralertas2("Ocurrió un error al generar la descarga masiva.", "error");
             } finally {
-                this.botonCargando = null;
+               if (!modoZip) {
+                    this.botonCargando = null;
+                }
             }
         },
         async ObtenerCarr(id){
@@ -11138,8 +11275,11 @@ export default {
             this.areaTematica2Input = '';
             this.botonCargando = null;
         },
-        async PDFAnexo1(id) {
-            this.botonCargando = 'anexo_1_' + id;
+        async PDFAnexo1(id, modoZip = false) {
+            if (!modoZip) {
+
+                this.botonCargando = 'anexo_1_' + id;
+            }
             try {
                 const idProyecto = id;
                 if (!idProyecto) {
@@ -11383,13 +11523,27 @@ export default {
 
                 // Descargar PDF consolidado
                 const codigoProy = proy.proyect_cod || id;
-                doc.save(`Anexos_1_Cartas_Aval_${codigoProy}.pdf`);
+                const nombreArchivo = `Anexos_1_Cartas_Aval_${codigoProy}.pdf`;
+
+                if (modoZip) {
+                    return {
+                        blob: doc.output('blob'),
+                        nombre: nombreArchivo
+                    };
+                }
+
+                doc.save(nombreArchivo);
 
             } catch (error) {
                 console.error(`Error al generar el PDF de Cartas Aval para el ID ${id}:`, error);
+                if (modoZip) {
+                    throw error;
+                }
                 mostraralertas2("Ocurrió un error al generar las Cartas Aval.", "error");
             } finally {
-                this.botonCargando = null;
+                if (!modoZip) {
+                    this.botonCargando = null;
+                }
             }
         },
         async generarPDFFinanciamiento() {
@@ -11598,6 +11752,241 @@ export default {
                 this.isGeneratingPDFFinancia = false;
             }
         },
+        async generarPDFFinanciamiento2(id, modoZip = false) {
+            // Solo validar el input del modal si NO es descarga en ZIP
+            if (!modoZip) {
+                const areaActual = this.showEditModal ? this.areaTematicaInput : this.areaTematica2Input;
+                if (!areaActual || !areaActual.trim()) {
+                    mostraralertas2("Debe ingresar un área temática válida.", "warning");
+                    return;
+                }
+                this.isGeneratingPDFFinancia = true;
+            }
+
+            try {
+                const proyect_id = id || this.editForm.proyect_id;
+                if (!proyect_id) {
+                    throw new Error("No se proporcionó un ID de proyecto válido.");
+                }
+
+                // 1. Obtener datos (desde la API en modoZip, o desde el estado local en modo normal)
+                let tituloProyecto = this.editForm.proyect_titulo || 'N/A';
+                let empresasCoejecutoras = this.empresasAgregadas2 || [];
+                let rubrosCatalogo = this.listaRubrosDisponibles || [];
+                let financiamientos = this.editForm.financiamientos || [];
+                let areaTematica = this.showEditModal
+                    ? (this.areaTematicaInput || '').trim()
+                    : (this.areaTematica2Input || '').trim();
+
+                if (modoZip) {
+                    const response = await API.get(`${this.baseUrl}/getEdicionDatos/${proyect_id}`);
+                    const data = response.data;
+                    tituloProyecto = data.proyecto?.proyect_titulo || 'N/A';
+                    empresasCoejecutoras = data.empresas_seleccionadas2 || [];
+                    rubrosCatalogo = data.rubros_catalogo || [];
+                    financiamientos = data.proyecto?.invi_detalle_financia || [];
+                    areaTematica = areaTematica || 'N/A'; // Valor por defecto al descargar en ZIP
+                }
+
+                if (!financiamientos || financiamientos.length === 0) {
+                    if (modoZip) {
+                        throw new Error("El proyecto no tiene rubros de financiamiento registrados.");
+                    }
+                    mostraralertas2("No hay rubros de financiamiento para generar el Anexo 3.", "warning");
+                    return;
+                }
+
+                // 2. Inicializar documento en horizontal (landscape)
+                const doc = new jsPDF('l', 'mm', 'a4');
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const maxTextWidth = pageWidth - 92 - 15;
+
+                // 3. Obtener Nombre del Director
+                let directorProy = '';
+                try {
+                    const resDir = await this.ObteneProDir(proyect_id);
+                    if (resDir.data?.data && resDir.data.data.length > 0) {
+                        directorProy = resDir.data.data[0].nombre_con_titulo;
+                    }
+                } catch (e) { console.warn("No se pudo obtener director", e); }
+
+                const ecuurl = require('@/assets/imagespdf/ecuador.png');
+                const imgsrl = require('@/assets/imagespdf/images.png');
+                const headerImg = await this.toDataURL(ecuurl);
+                const footerImg = await this.toDataURL(imgsrl);
+
+                // 4. Encabezados y Logos
+                doc.addImage(headerImg, 'PNG', 15, 10, 22, 22);
+                doc.addImage(footerImg, 'PNG', pageWidth - 37, 10, 22, 22);
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(10);
+                doc.text('ANEXO 3', pageWidth / 2, 15, { align: 'center' });
+                doc.text('PROGRAMACIÓN ANUAL DE INVERSIONES', pageWidth / 2, 20, { align: 'center' });
+                doc.setFont("helvetica", "normal");
+                doc.text('Plan de trabajo presupuestario Convocatoria Fondos Concursables UTLVTE', pageWidth / 2, 28, { align: 'center' });
+
+                // 5. Datos de Información del Proyecto
+                doc.setFontSize(9);
+                let currentY = 40;
+
+                // --- Título del Proyecto ---
+                doc.text('Título del Proyecto de Investigación:', 15, currentY);
+                doc.setFontSize(8);
+                const splitTitulo = doc.splitTextToSize(tituloProyecto, maxTextWidth);
+                doc.text(splitTitulo, 92, currentY);
+                let extraYTitulo = (splitTitulo.length - 1) * 4;
+                doc.line(90, currentY + extraYTitulo + 1, pageWidth - 15, currentY + extraYTitulo + 1);
+                currentY += extraYTitulo + 7;
+                doc.setFontSize(9);
+
+                // --- Nombre de la Institución ---
+                doc.text('Nombre de la Institución:', 15, currentY);
+                doc.text('UTLVTE', 92, currentY);
+                doc.line(90, currentY + 1, pageWidth - 15, currentY + 1);
+                currentY += 7;
+
+                // --- Instituciones Coejecutoras ---
+                doc.text('Nombre de Instituciones', 15, currentY);
+                doc.text('Coejecutoras', 15, currentY + 4);
+
+                let instY = currentY;
+                if (empresasCoejecutoras.length > 0) {
+                    empresasCoejecutoras.forEach((emp) => {
+                        let prefijo = empresasCoejecutoras.length > 1 ? '• ' : '';
+                        let nombreEmpresa = prefijo + (emp.empresacorta || 'Empresa sin nombre');
+                        let splitInst = doc.splitTextToSize(nombreEmpresa, maxTextWidth);
+                        doc.text(splitInst, 92, instY);
+                        instY += splitInst.length * 4;
+                    });
+                } else {
+                    doc.text('Ninguna', 92, instY);
+                    instY += 4;
+                }
+                doc.line(90, instY - 2, pageWidth - 15, instY - 2);
+                currentY = Math.max(currentY + 8, instY + 3);
+
+                // --- Área Temática ---
+                doc.text('Área temática:', 15, currentY);
+                const splitArea = doc.splitTextToSize(areaTematica, maxTextWidth);
+                doc.text(splitArea, 92, currentY);
+                let extraYArea = (splitArea.length - 1) * 4;
+                doc.line(90, currentY + extraYArea + 1, pageWidth - 15, currentY + extraYArea + 1);
+                currentY += extraYArea + 10;
+
+                // 6. Preparar Datos de la Tabla
+                let filasTabla = [];
+                let totalesCols = { utlvte: [0, 0, 0, 0, 0], otros: [0, 0, 0, 0, 0], totalEfectivo: 0 };
+                const formatMoney = (val) => val > 0 ? `$ ${Number(val).toFixed(2)}` : '';
+                const formatMoneyZero = (val) => `$ ${Number(val || 0).toFixed(2)}`;
+
+                financiamientos.forEach(fin => {
+                    const rubroEncontrado = rubrosCatalogo.find(r => r.id_rubro === fin.id_rubro);
+                    const nombreRubro = rubroEncontrado ? rubroEncontrado.nombre_rubro : `Rubro ${fin.id_rubro}`;
+
+                    let fila = [nombreRubro, fin.cantidad || 1, formatMoneyZero(fin.valor)];
+
+                    for (let i = 1; i <= 5; i++) {
+                        let val = Number(fin[`utlvte_anio${i}`] || 0);
+                        totalesCols.utlvte[i - 1] += val;
+                        fila.push(formatMoney(val));
+                    }
+                    for (let i = 1; i <= 5; i++) {
+                        let val = Number(fin[`otros_anio${i}`] || 0);
+                        totalesCols.otros[i - 1] += val;
+                        fila.push(formatMoney(val));
+                    }
+
+                    let totalRow = Number(fin.total_efectivo || 0);
+                    totalesCols.totalEfectivo += totalRow;
+                    fila.push(formatMoneyZero(totalRow));
+                    filasTabla.push(fila);
+                });
+
+                // Fila de Totales
+                let filaTotal = ['Total', '', ''];
+                totalesCols.utlvte.forEach(v => filaTotal.push(formatMoneyZero(v)));
+                totalesCols.otros.forEach(v => filaTotal.push(formatMoneyZero(v)));
+                filaTotal.push(formatMoneyZero(totalesCols.totalEfectivo));
+                filasTabla.push(filaTotal);
+
+                // Fila de Porcentajes
+                let filaPct = ['Porcentajes', '', ''];
+                const calcPct = (val) => totalesCols.totalEfectivo > 0 ? ((val / totalesCols.totalEfectivo) * 100).toFixed(2) + '%' : '0%';
+                totalesCols.utlvte.forEach(v => filaPct.push(calcPct(v)));
+                totalesCols.otros.forEach(v => filaPct.push(calcPct(v)));
+                filaPct.push('100%');
+                filasTabla.push(filaPct);
+
+                // 7. Generar Tabla con autoTable
+                const headerColor = [238, 236, 225];
+                autoTable(doc, {
+                    startY: currentY,
+                    margin: { left: 15, right: 15 },
+                    theme: 'grid',
+                    headStyles: {
+                        fillColor: headerColor, textColor: [0, 0, 0], lineColor: [0, 0, 0],
+                        lineWidth: 0.2, halign: 'center', valign: 'middle', fontSize: 8, fontStyle: 'bold'
+                    },
+                    bodyStyles: { lineColor: [0, 0, 0], lineWidth: 0.2, fontSize: 8, textColor: [0, 0, 0] },
+                    head: [
+                        [
+                            { content: 'RUBROS', rowSpan: 3 }, { content: 'Cantidad', rowSpan: 3 }, { content: 'Valor', rowSpan: 3 },
+                            { content: 'APORTES UTLVTE', colSpan: 5 }, { content: 'OTROS APORTES', colSpan: 5 }, { content: 'TOTAL', rowSpan: 1 }
+                        ],
+                        [
+                            { content: 'EFECTIVO', colSpan: 5 }, { content: 'EFECTIVO', colSpan: 5 }, { content: 'EFECTIVO', rowSpan: 2 }
+                        ],
+                        ['Año 1', 'Año 2', 'Año 3', 'Año 4', 'Año 5', 'Año 1', 'Año 2', 'Año 3', 'Año 4', 'Año 5']
+                    ],
+                    body: filasTabla,
+                    didParseCell: function (data) {
+                        if (data.section === 'body' && (data.row.index === filasTabla.length - 1 || data.row.index === filasTabla.length - 2)) {
+                            data.cell.styles.fontStyle = 'bold';
+                            data.cell.styles.fillColor = headerColor;
+                        }
+                    },
+                    columnStyles: {
+                        0: { cellWidth: 50, halign: 'left' }, 1: { halign: 'center' }, 2: { halign: 'right' },
+                        3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right' }, 7: { halign: 'right' },
+                        8: { halign: 'right' }, 9: { halign: 'right' }, 10: { halign: 'right' }, 11: { halign: 'right' }, 12: { halign: 'right' },
+                        13: { halign: 'right', fontStyle: 'bold' }
+                    }
+                });
+
+                // 8. Pie de firma
+                let finalY = doc.lastAutoTable.finalY + 30;
+                if (finalY > doc.internal.pageSize.getHeight() - 20) {
+                    doc.addPage();
+                    finalY = 30;
+                }
+
+                doc.setFontSize(9);
+                doc.text(directorProy || '_________________________________________', 15, finalY);
+                doc.text('Director(a) Proyecto de Investigación', 15, finalY + 5);
+
+                // 9. Salida según modoZip
+                const nombreArchivo = 'Anexo_3_Financiamiento.pdf';
+
+                if (modoZip) {
+                    return {
+                        nombre: nombreArchivo,
+                        blob: doc.output('blob')
+                    };
+                }
+
+                doc.save(nombreArchivo);
+                this.cerrarModalAreaTematica();
+
+            } catch (error) {
+                console.error('Error al generar el PDF del Anexo 3:', error);
+                if (modoZip) throw error; // Propagar para que descargarTodosLosAnexosZIP lo registre en `errores`
+            } finally {
+                if (!modoZip) {
+                    this.isGeneratingPDFFinancia = false;
+                }
+            }
+        },
         toDataURL(url) {
             return new Promise((resolve, reject) => {
                 const img = new Image();
@@ -11617,8 +12006,11 @@ export default {
                 img.src = url;
             });
         },
-        async PDFProyect(id) {
-            this.botonCargando = 'pdf_completo_' + id;
+        async PDFProyect(id, modoZip = false) {
+            if (!modoZip) {
+
+                this.botonCargando = 'pdf_completo_' + id;
+            }
             try {
                 const idProyecto = id;
                 
@@ -13593,15 +13985,187 @@ export default {
                     } 
                 });
                 const nombreArchivo = `Proyecto-${proy.proyect_cod}.pdf`;
+                if (modoZip) {
+                    return {
+                        blob: doc.output('blob'),
+                        nombre: nombreArchivo
+                    };
+                }
+
                 doc.save(nombreArchivo);
                 
 
             } catch (error) {
                 console.error(`Error al generar el PDF del Anexo:`, error);
+                if (modoZip) {
+                    throw error;
+                }
                 mostraralertas2("Ocurrió un error al generar el PDF.", "error");
             } finally {
                 // Apagamos el spinner pase lo que pase (éxito o error)
+               if (!modoZip) {
+                    this.botonCargando = null;
+                }
+            }
+        },
+        async descargarTodosLosAnexosZIP(id, proyect_cod) {
+
+            if (!id) {
+                return mostraralertas2(
+                    "No se ha seleccionado un proyecto válido.",
+                    "warning"
+                );
+            }
+
+            if (this.botonCargando) return;
+
+            try {
+
+                this.botonCargando = 'descarga_zip' + id;
+
+                mostraralertas2(
+                    "Preparando los anexos del proyecto...",
+                    "info"
+                );
+
+                // 1. Crear ZIP
+                const zip = new JSZip();
+
+                const codigoProyecto = proyect_cod || id;
+
+                // 2. Crear carpeta principal
+                const carpetaPrincipal = zip.folder(
+                    `Proyecto_Cod_${codigoProyecto}`
+                );
+
+                // 3. Definir los documentos que se generarán
+                const anexos = [
+                    {
+                        carpeta: 'Proyecto',
+                        nombre: 'Documento del Proyecto',
+                        generar: () => this.PDFProyect(id, true)
+                    },
+                    {
+                        carpeta: 'Anexo_Cartas_Aval',
+                        nombre: 'Cartas Aval',
+                        generar: () => this.PDFAnexo1(id, true)
+                    },
+                    {
+                        carpeta: 'Anexo_3_Financiamiento',
+                        nombre: 'Anexo 3 - Financiamiento',
+                        generar: () => this.generarPDFFinanciamiento2(id, true)
+                    },
+                    {
+                        carpeta: 'Compromisos_Anexos_7_y_8',
+                        nombre: 'Compromisos',
+                        generar: () => this.descargarTodosCompromisos(id, true)
+                    }
+                ];
+
+                // 4. Generar cada documento y agregarlo a su carpeta
+                const errores = [];
+                let totalGenerados = 0;
+
+                for (const anexo of anexos) {
+
+                    try {
+
+                        const resultado = await anexo.generar();
+
+                        if (!resultado?.blob) {
+                            throw new Error(
+                                `No se obtuvo el PDF de ${anexo.nombre}`
+                            );
+                        }
+
+                        const carpetaAnexo = carpetaPrincipal.folder(
+                            anexo.carpeta
+                        );
+
+                        carpetaAnexo.file(
+                            resultado.nombre,
+                            resultado.blob
+                        );
+
+                        totalGenerados++;
+
+                    } catch (error) {
+
+                        console.error(
+                            `Error generando ${anexo.nombre}:`,
+                            error
+                        );
+
+                        errores.push(anexo.nombre);
+
+                    }
+                }
+
+                // 5. Validar que exista al menos un PDF
+                if (totalGenerados === 0) {
+                    throw new Error(
+                        'No se pudo generar ningún anexo PDF.'
+                    );
+                }
+
+                // 6. Generar archivo comprimido
+                const contenidoZIP = await zip.generateAsync({
+                    type: 'blob',
+                    compression: 'DEFLATE',
+                    compressionOptions: {
+                        level: 6
+                    }
+                });
+
+                // 7. Descargar ZIP
+                const url = window.URL.createObjectURL(contenidoZIP);
+
+                const enlace = document.createElement('a');
+
+                enlace.href = url;
+                enlace.download = `Proyecto_Cod_${codigoProyecto}.zip`;
+
+                document.body.appendChild(enlace);
+
+                enlace.click();
+
+                document.body.removeChild(enlace);
+
+                window.URL.revokeObjectURL(url);
+
+                // 8. Informar resultado
+                if (errores.length > 0) {
+
+                    mostraralertas2(
+                        `Se generaron ${totalGenerados} documentos. No se pudieron generar: ${errores.join(', ')}.`,
+                        "warning"
+                    );
+
+                } else {
+
+                    mostraralertas2(
+                        `Se descargaron correctamente ${totalGenerados} documentos en el ZIP.`,
+                        "success"
+                    );
+
+                }
+
+            } catch (error) {
+
+                console.error(
+                    "Error generando ZIP de anexos:",
+                    error
+                );
+
+                mostraralertas2(
+                    error.message || "No se pudo generar el ZIP.",
+                    "error"
+                );
+
+            } finally {
+
                 this.botonCargando = null;
+
             }
         },
 

@@ -19,6 +19,7 @@ import Det_DepartView from '../views/Admin/Detalle_Departamento/Det_DepartView.v
 import LoginView from "../views/LoginView.vue";
 import PerfilAllView from "../views/Admin/Perfil/PerfilAllView.vue";
 import GruposInvestigaAllView from "../views/Admin/Proyectos/Grupos_Investigacion/GruposInvestigaAllView.vue";
+import NormativasView from '../views/Admin/Normativas/NormativasView.vue'
 
 const routes = [
   {
@@ -120,6 +121,11 @@ const routes = [
     path: "/site-admin/grupos_investigacion",
     name: "site-admin-grupos_investigacion",
     component: GruposInvestigaAllView,
+  },
+  {
+    path: '/site-admin/normativas', 
+    name: 'site-admin-normativas',  
+    component: NormativasView   
   },
 ];
 

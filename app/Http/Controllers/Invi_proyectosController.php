@@ -291,6 +291,7 @@ class Invi_proyectosController extends Controller
             'invi_detalle_integrante.carreras.facultades',
             'invi_detalle_integrante.informacionPersonalD.titulos.nivel',
             'invi_detalle_integrante.informacionpersonal',
+            'invi_detalle_integrante.compromisos',
             'invi_obj_proyectos.invi_actividades.invi_subactividad',
             'invi_obj_proyectos.invi_actividades.invi_actprod_verificables',
             'invi_obj_proyectos.invi_actividades.invi_actmedios_verificacion',
@@ -423,7 +424,7 @@ class Invi_proyectosController extends Controller
         $programasCatalogo = Invi_programa::all();
         $programaSeleccionado = $proyecto->invi_detalle_programa->first();
         $id_programa_seleccionado = $programaSeleccionado ? $programaSeleccionado->id_programa : null;
-        $convocatoriasCatalogo = Invi_convocatoria::where('estado', 1)->where('tipo_convocatoria', 'INVESTIGACIÓN')->get();
+        $convocatoriasCatalogo = Invi_convocatoria::where('tipo_convocatoria', 'INVESTIGACIÓN')->get();
         // Solo traemos los que tienen estado 1 (Activos)
         $alcancesCatalogo = Invi_alcance_territorial::where('estado', 1)->get();
         $alcanceSeleccionado = $proyecto->invi_detalle_alcance_territorial->first();
@@ -1323,6 +1324,9 @@ class Invi_proyectosController extends Controller
                         } elseif ($proyecto->invi_detalle_fac_proy->first() && $proyecto->invi_detalle_fac_proy->first()->facultades) {
                             $facultadSiglas = $proyecto->invi_detalle_fac_proy->first()->facultades->siglas;
                         }
+                        if (strtoupper(trim($facultadSiglas)) === 'SC') {
+                            $facultadSiglas = 'SEDE';
+                        }
 
                         // 4. Coordinador/Director[cite: 13, 15]
                         $coordNombre = '';
@@ -1335,7 +1339,7 @@ class Invi_proyectosController extends Controller
                             $infoDir = $director->informacionPersonalD;
                             $coordNombre = trim($infoDir->NombInfPer . ' ' . $infoDir->ApellInfPer);
                             $coordCorreo = $infoDir->mailInst ?? $infoDir->mailPer;
-                            $coordTelf = $infoDir->CelularInfPer ?? $infoDir->Telf1InfPer;
+                            $coordTelf = $infoDir->CelularInfPer . "\t" ?? $infoDir->Telf1InfPer . "\t";
                         }
 
                         // 5. Detalles adicionales
@@ -1416,7 +1420,7 @@ class Invi_proyectosController extends Controller
                             '1012',                                             // CODIGO_IES
                             $proyecto->proyect_cod ?? '',                       // CODIGO[cite: 12]
                             strtoupper($nombreProyecto ?? ''),                  // NOMBRE[cite: 12]
-                            $proyecto->proyect_tipo ?? '',                      // TIPO_PROYECTO[cite: 12]
+                            'INVESTIGACION E INNOVACION',                      // TIPO_PROYECTO[cite: 12]
                             strtoupper($programa),                              // PROGRAMA[cite: 12]
                             $objetivo,                                          // OBJETIVO[cite: 12]
                             $proyecto->proyect_estado_cases ?? '',              // ESTADO (Instrucción explícita)[cite: 12, 15]

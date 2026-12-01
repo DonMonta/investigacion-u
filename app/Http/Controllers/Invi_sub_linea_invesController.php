@@ -43,6 +43,17 @@ class Invi_sub_linea_invesController extends Controller
             'message' => 'Sub-líneas obtenidas con éxito'
         ], 200);
     }
+    public function getObciSublineasPorLinea(string $id_lin_investiga)
+    {
+        // Ya no se carga la relación con carreras
+        $sublineas = Invi_sub_linea_inves::where('id_lin_investiga',$id_lin_investiga)
+            ->get();
+
+        return response()->json([
+            'data' => $sublineas,
+            'message' => 'Sub-líneas obtenidas con éxito'
+        ], 200);
+    }
 
     /**
      * Store a newly created resource in storage.

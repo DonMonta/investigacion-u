@@ -62,18 +62,24 @@ class BitacoraController extends Controller
         }
 
         $grupo = Grupo::find($user->id_grupo);
+        $tiposInvestigacion = ['INVESTIGACIÓN', 'INVESTIGACION'];
 
         $equipoDepart = Invi_equipo_depart::with('equipo_roles', 'informacionpersonald')
-            ->where('ciinfper_doc', $user->ciinfper)
-            ->first();
+        ->where('ciinfper_doc', $user->ciinfper)
+        ->whereHas('equipo_roles', function ($q) use ($tiposInvestigacion) {
+            $q->whereIn('tipo_rol', $tiposInvestigacion)
+            ->where('estado_rol', 1);
+        })
+        ->first();
 
         $equipoCargo = [];
         // Si pertenece al departamento y es DIRECTOR o LÍDER (Ajusta la palabra clave según tu BD)
         if ($equipoDepart && $equipoDepart->equipo_roles && stripos($equipoDepart->equipo_roles->nombre_rol, 'DIRECTOR') !== false) {
             // Traer a todos los que sean de tipo_rol INVESTIGACIÓN (excepto él mismo si lo deseas)
             $equipoCargo = Invi_equipo_depart::with('equipo_roles', 'informacionpersonald')
-                ->whereHas('equipo_roles', function($q) {
-                    $q->where('tipo_rol', 'INVESTIGACIÓN');
+                ->whereHas('equipo_roles', function ($q) use ($tiposInvestigacion) {
+                    $q->whereIn('tipo_rol', $tiposInvestigacion)
+                    ->where('estado_rol', 1);
                 })
                 ->get()
                 ->map(function($miembro) {

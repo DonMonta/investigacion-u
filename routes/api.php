@@ -33,6 +33,8 @@ use App\Http\Controllers\DepartamentoDetalleController;
 use App\Http\Controllers\Invi_programaController;
 use App\Http\Controllers\BitacoraController;
 use App\Http\Controllers\InviDetalleIntegranteController;
+use App\Http\Controllers\Invi_normativasController;
+use App\Http\Controllers\Invi_tipos_normativasController;
 
 /*
 |--------------------------------------------------------------------------
@@ -143,6 +145,7 @@ Route::prefix('inves')->group(function () {
         Route::get('getCarreras/{idfacultad}', [Invi_sub_linea_invesController::class, 'getCarrerasPorFacultad']);
         //Definición de endpoint para obtener las sublineas de una línea de investigación
         Route::get('getSublineas/{id_lin_investiga}', [Invi_sub_linea_invesController::class, 'getSublineasPorLinea']);
+        Route::get('getSublineasopcio/{id_lin_investiga}', [Invi_sub_linea_invesController::class, 'getObciSublineasPorLinea']);
         //Definición de recurso para las sublineas de una línea de investigación
         Route::apiResource("invi_sub_linea_inves", Invi_sub_linea_invesController::class);
         /**
@@ -200,6 +203,38 @@ Route::prefix('inves')->group(function () {
         Route::get('ver-archivo-convocatoria', [Invi_convocatoriaController::class, 'verArchivoConvocatoria']);
         //Definición de endpoint para listar convocatorias
         Route::get('listar_convocatorias', [Invi_convocatoriaController::class, 'listconvocatoria']);
+
+         /**
+         * --------------------------------------------------------------------------
+         * Rutas de Gestión de Normativas (Invi_normativasController)
+         * --------------------------------------------------------------------------
+         * Define los puntos de acceso (endpoints) para el ciclo de vida del recurso.
+         * Incluye operaciones CRUD estandarizadas, un endpoint para habilitar, inhabilitar registros y subir archivos adjuntos.
+         */
+        // Registra de forma automática los endpoints CRUD para la API (index, store, show, update, destroy)
+        Route::apiResource("invi_normativas", Invi_normativasController::class);
+        //Endpoint para habilitar una normativa
+        Route::delete('habilitar_normativa/{id}', [Invi_normativasController::class, 'habilitar']);
+        //Endpoint para inhabilitar una normativa
+        Route::delete('inhabilitar_normativa/{id}', [Invi_normativasController::class, 'destroy']);
+        //Endpoint para subir el archivo
+        Route::post('subir_archivo_normativa', [Invi_normativasController::class, 'uploadArchivo']);
+        //Endpoint para visualizar el archivo
+        Route::get('ver-archivo-normativa', [Invi_normativasController::class, 'verArchivoNormativa']);
+
+         /**
+         * --------------------------------------------------------------------------
+         * Rutas de Gestión de Tipos de Normativas (Invi_tipos_normativasController)
+         * --------------------------------------------------------------------------
+         * Define los puntos de acceso (endpoints) para el ciclo de vida del recurso.
+         * Incluye operaciones CRUD estandarizadas..
+         */
+        // Registra de forma automática los endpoints CRUD para la API (index, store, show, update)
+        Route::apiResource("invi_tipos_normativas", Invi_tipos_normativasController::class);
+        //Endpoint para habilitar un tipo de normativa
+        Route::delete('habilitar_tipo_normativa/{id}', [Invi_tipos_normativasController::class, 'habilitar']);
+        //Endpoint para inhabilitar un tipo de normativa
+        Route::delete('inhabilitar_tipo_normativa/{id}', [Invi_tipos_normativasController::class, 'destroy']);
 
         /**
          * --------------------------------------------------------------------------

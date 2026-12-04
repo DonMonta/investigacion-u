@@ -51,6 +51,12 @@ Route::prefix('inves')->group(function () {
     Route::get('getFotoDocente/{ci}', [InformacionPersonal_DController::class, 'getFotografia']);
     Route::get('getFotoEmpresa/{ci}', [PraempresaController::class, 'getFotografia']);
     Route::post('login', [AuthController::class, 'login']);
+    Route::post('2fa/webauthn/register-options', [AuthController::class, 'webauthnRegisterOptions']);
+    Route::post('2fa/webauthn/register-verify', [AuthController::class, 'webauthnRegisterVerify']);
+    Route::post('2fa/webauthn/login-options', [AuthController::class, 'webauthnLoginOptions']);
+    Route::post('2fa/webauthn/login-verify', [AuthController::class, 'webauthnLoginVerify']);
+    Route::post('2fa/totp/setup', [AuthController::class, 'totpSetup']);
+    Route::post('2fa/totp/verify', [AuthController::class, 'totpVerify']);
     //Definición de endpoint para obtener a los directores de proyectos Investigacion
     Route::get('getDirectoresProyectosInvestigacion', [Invi_proyectosController::class, 'getDirectoresProyectosInvestigacion']);
     //Definición de endpoint para obtener a los subdirectores de proyectos de Investigacion
